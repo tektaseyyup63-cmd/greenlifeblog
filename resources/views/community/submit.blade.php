@@ -1,0 +1,3 @@
+@extends('layouts.app')
+@section('title','Topluluğa katkı — GreenLife')
+@section('content')<section class="admin-page"><div class="wrap form-wrap"><div class="eyebrow">TOPLULUK</div><h1>Bir keşif fikri öner</h1><p>Konu önerinizi veya konuk yazarlık başvurunuzu editör ekibine iletin.</p><form class="editor-form" method="post" action="{{ route('community.store') }}">@csrf<label>Katkı türü<select name="type"><option value="topic">Yazı konusu önerisi</option><option value="guest_author">Konuk yazar başvurusu</option></select></label><label>Başlık<input name="title" required maxlength="180"></label><label>Açıklama<textarea name="body" rows="8" required minlength="30"></textarea></label><button class="button">Editörlere gönder ↗</button></form></div></section>@endsection

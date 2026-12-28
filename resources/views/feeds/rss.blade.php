@@ -1,0 +1,2 @@
+{!! '<?xml version="1.0" encoding="UTF-8"?>' !!}
+<rss version="2.0"><channel><title>GreenLife — Keşif ve Bilgi</title><link>{{ route('home') }}</link><description>GreenLife'ın yeni keşif yazıları</description><language>tr-TR</language>@foreach($posts as $post)<item><title>{{ $post->title }}</title><link>{{ route('post.show',$post) }}</link><guid>{{ route('post.show',$post) }}</guid><description>{{ $post->excerpt }}</description><pubDate>{{ $post->published_at?->toRfc2822String() }}</pubDate><category>{{ $post->category->name }}</category></item>@endforeach</channel></rss>

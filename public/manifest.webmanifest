@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "GreenLife — Keşif ve Bilgi",
+  "short_name": "GreenLife",
+  "description": "Bilim, tarih, uzay, doğa ve keşif yazıları.",
+  "lang": "tr-TR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f1e9",
+  "theme_color": "#f4f1e9",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "/favicon.ico", "sizes": "any", "type": "image/x-icon" }
+  ]
+}

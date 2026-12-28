@@ -1,0 +1,5 @@
+﻿@extends('layouts.app')
+@section('title', 'Uygulama hata kayıtları — GreenLife')
+@section('content')
+<section class="admin-page"><div class="wrap"><p class="eyebrow">GREENLIFE CONTROL</p><h1>Uygulama hata kayıtları</h1>@forelse($logs as $log)<article class="workflow-card"><div><b>{{ $log->exception_class }}</b><span>{{ $log->created_at->format('d.m.Y H:i:s') }} · {{ $log->method }} {{ $log->path }} · {{ $log->ip_address }}</span><p>{{ $log->message }}</p><details><summary>İz kaydını göster</summary><pre class="article-code">{{ $log->trace }}</pre></details></div>@if($log->is_resolved)<form method="post" action="{{ route('admin.exception-logs.reopen', $log) }}">@csrf @method('PATCH')<button class="reader-tool">Yeniden aç</button></form>@else<form method="post" action="{{ route('admin.exception-logs.resolve', $log) }}">@csrf @method('PATCH')<button class="reader-tool">Çözüldü işaretle</button></form>@endif</article>@empty<p>Kaydedilmiş uygulama hatası yok.</p>@endforelse{{ $logs->links() }}</div></section>
+@endsection

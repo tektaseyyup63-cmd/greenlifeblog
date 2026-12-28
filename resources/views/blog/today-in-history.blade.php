@@ -1,0 +1,3 @@
+@extends('layouts.app')
+@section('title','Bugün tarihte — GreenLife')
+@section('content')<section class="admin-page"><div class="wrap form-wrap"><div class="eyebrow">{{ now()->translatedFormat('d F') }}</div><h1>Bugün tarihte</h1>@forelse($events as $event)<article class="history-event"><small>{{ $event->year ? $event->year.' · ' : '' }}{{ $event->day }}.{{ $event->month }}</small><h2>{{ $event->title }}</h2><p>{{ $event->description }}</p>@if($event->source_url)<a href="{{ $event->source_url }}" target="_blank" rel="noopener noreferrer">Kaynağı aç ↗</a>@endif</article>@empty<p>Bugün için arşivlenmiş bir olay bulunamadı.</p>@endforelse</div></section>@endsection

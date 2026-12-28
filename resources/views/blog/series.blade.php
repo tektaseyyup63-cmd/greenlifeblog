@@ -1,0 +1,3 @@
+@extends('layouts.app')
+@section('title',$series->title.' — GreenLife')
+@section('content')@php($seriesLead=$posts->first())<section class="page-hero content-hero series-hero">@if($seriesLead)@include('blog.partials.post-image',['post'=>$seriesLead,'class'=>'page-hero-image','sizes'=>'100vw'])@endif<div class="page-hero-shade"></div><div class="wrap"><div class="eyebrow">YAZI DİZİSİ</div><h1>{{ $series->title }}</h1><p>{{ $series->description }}</p></div></section><section class="latest-section"><div class="wrap"><div class="post-grid">@include('blog.partials.post-cards',['posts'=>$posts])</div>{{ $posts->links() }}</div></section>@endsection

@@ -1,0 +1,46 @@
+<?php
+
+return [
+    'after' => ':attribute, :date tarihinden sonra olmalıdır.',
+    'array' => ':attribute bir liste olmalıdır.',
+    'accepted' => ':attribute alanı kabul edilmelidir.',
+    'between' => [
+        'array' => ':attribute :min ile :max öğe arasında olmalıdır.',
+        'file' => ':attribute :min ile :max kilobayt arasında olmalıdır.',
+        'numeric' => ':attribute :min ile :max arasında olmalıdır.',
+        'string' => ':attribute :min ile :max karakter arasında olmalıdır.',
+    ],
+    'boolean' => ':attribute alanı doğru veya yanlış olmalıdır.',
+    'confirmed' => ':attribute doğrulaması eşleşmiyor.',
+    'date' => ':attribute geçerli bir tarih olmalıdır.',
+    'distinct' => ':attribute alanında yinelenen değerler var.',
+    'email' => ':attribute geçerli bir e-posta adresi olmalıdır.',
+    'exists' => 'Seçilen :attribute geçersiz.',
+    'image' => ':attribute bir görsel olmalıdır.',
+    'in' => 'Seçilen :attribute geçersiz.',
+    'integer' => ':attribute tam sayı olmalıdır.',
+    'max' => [
+        'array' => ':attribute en fazla :max öğe içerebilir.',
+        'file' => ':attribute en fazla :max kilobayt olabilir.',
+        'numeric' => ':attribute en fazla :max olabilir.',
+        'string' => ':attribute en fazla :max karakter olabilir.',
+    ],
+    'min' => [
+        'array' => ':attribute en az :min öğe içermelidir.',
+        'file' => ':attribute en az :min kilobayt olmalıdır.',
+        'numeric' => ':attribute en az :min olmalıdır.',
+        'string' => ':attribute en az :min karakter olmalıdır.',
+    ],
+    'mimes' => ':attribute şu dosya türlerinden biri olmalıdır: :values.',
+    'numeric' => ':attribute sayı olmalıdır.',
+    'required' => ':attribute alanı zorunludur.',
+    'string' => ':attribute metin olmalıdır.',
+    'unique' => 'Bu :attribute daha önce kullanılmış.',
+    'url' => ':attribute geçerli bir bağlantı olmalıdır.',
+    'attributes' => [
+        'name' => 'ad', 'email' => 'e-posta', 'password' => 'şifre', 'title' => 'başlık',
+        'category_id' => 'keşif alanı', 'excerpt' => 'kısa açıklama', 'body' => 'içerik',
+        'status' => 'yayın durumu', 'image' => 'görsel', 'option_index' => 'anket seçeneği',
+        'decision' => 'karar', 'editor_note' => 'editör notu', 'type' => 'katkı türü',
+    ],
+];
