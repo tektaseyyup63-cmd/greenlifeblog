@@ -1,0 +1,47 @@
+﻿announcement_user: id, site_announcement_id, user_id, read_at, dismissed_at, deleted_at, created_at, updated_at
+api_tokens: id, user_id, name, token_hash, last_used_at, expires_at, created_at, updated_at
+article_series: id, user_id, title, slug, description, created_at, updated_at
+audit_logs: id, actor_id, action, subject_type, subject_id, before, after, ip_address, created_at
+author_follows: id, follower_id, author_id, created_at, updated_at
+badge_user: id, badge_id, user_id, earned_at
+badges: id, code, name, description, icon, points_required, created_at, updated_at
+cache: key, value, expiration
+cache_locks: key, owner, expiration
+categories: id, name, slug, description, created_at, updated_at
+category_post: id, category_id, post_id, created_at, updated_at
+comment_reactions: id, comment_id, user_id, reaction, created_at, updated_at
+comment_reports: id, comment_id, user_id, reason, details, status, reviewed_by, reviewed_at, created_at, updated_at
+comments: id, post_id, parent_id, quoted_comment_id, user_id, body, approved, created_at, updated_at, is_pinned, is_best, moderation_status, moderation_reason, moderation_score, is_hidden, gif_url
+community_submissions: id, user_id, reviewed_by, type, title, body, status, editor_note, reviewed_at, created_at, updated_at
+contact_messages: id, user_id, name, email, subject, message, status, admin_reply, replied_by, replied_at, created_at, updated_at
+exception_logs: id, exception_class, message, route_name, method, path, ip_address, trace, is_resolved, resolved_by, resolved_at, created_at, updated_at
+failed_jobs: id, uuid, connection, queue, payload, exception, failed_at
+feedback_reports: id, user_id, post_id, type, subject, message, status, created_at, updated_at
+historical_events: id, month, day, year, title, description, source_url
+job_batches: id, name, total_jobs, pending_jobs, failed_jobs, failed_job_ids, options, cancelled_at, created_at, finished_at
+jobs: id, queue, payload, attempts, reserved_at, available_at, created_at
+maintenance_windows: id, created_by, starts_at, ends_at, message, is_active, created_at, updated_at
+media_assets: id, user_id, original_name, path, mime_type, size, alt_text, created_at, updated_at
+migrations: id, migration, batch
+newsletter_subscriptions: id, email, status, verification_token_hash, verification_sent_at, verified_at, unsubscribe_token_hash, unsubscribed_at, created_at, updated_at
+notifications: id, type, notifiable_type, notifiable_id, data, read_at, created_at, updated_at
+password_reset_tokens: email, token, created_at
+point_events: id, user_id, event_key, points, reason, created_at, updated_at
+poll_votes: id, poll_id, user_id, option_index, created_at, updated_at
+polls: id, post_id, question, options, is_active, created_at, updated_at
+post_gallery: id, post_id, media_asset_id, position
+post_reactions: id, post_id, user_id, reaction, created_at, updated_at
+post_references: id, post_id, source_name, title, url, quote, position, created_at, updated_at
+post_revisions: id, post_id, edited_by, title, excerpt, body, tags, change_note, created_at, updated_at
+post_translations: id, post_id, locale, title, excerpt, body, tags, created_at, updated_at
+post_user: id, post_id, user_id, created_at, updated_at
+posts: id, user_id, category_id, series_id, title, slug, excerpt, body, cover_image, status, views, published_at, created_at, updated_at, shares, tags, editor_note, reviewed_by, submitted_at, scheduled_for, preview_token, series_order, meta_title, meta_description
+push_subscriptions: id, user_id, endpoint, endpoint_hash, public_key, auth_token, content_encoding, created_at, updated_at
+reading_events: id, post_id, user_id, viewed_at
+security_events: id, user_id, email, event, ip_address, user_agent, created_at
+sessions: id, user_id, ip_address, user_agent, payload, last_activity
+site_announcements: id, created_by, title, body, action_url, action_text, audience_role, starts_at, ends_at, push_enabled, push_sent_at, created_at, updated_at
+site_settings: id, key, value, created_at, updated_at
+social_identities: id, user_id, provider, provider_user_id, email, created_at, updated_at
+users: id, name, email, email_verified_at, password, role, remember_token, created_at, updated_at, username, points, avatar_path, bio, social_links, notification_preferences, two_factor_secret, two_factor_recovery_codes, two_factor_confirmed_at, daily_reading_goal, weekly_reading_goal
+webhook_endpoints: id, user_id, name, url, secret, events, is_active, created_at, updated_at

@@ -12,6 +12,8 @@ class LocaleController extends Controller
         abort_unless(in_array($locale, ['tr', 'en'], true), 404);
         $request->session()->put('locale', $locale);
 
-        return back()->with('success', $locale === 'tr' ? 'Dil Türkçe olarak ayarlandı.' : 'Language set to English.');
+        app()->setLocale($locale);
+
+        return back()->with('success', __('ui.language_changed'));
     }
 }

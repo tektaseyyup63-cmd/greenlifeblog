@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\MaintenanceMode;
 use App\Models\Category;
 use App\Models\Post;
 use App\Models\User;
@@ -30,6 +31,22 @@ class DiscoveryFeaturesTest extends TestCase
             ->assertSee('Sana özel')
             ->assertSee($post->title)
             ->assertSee('araştırma');
+    }
+
+    public function test_home_header_exposes_accessible_discovery_and_saved_post_tools(): void
+    {
+        $this->withoutMiddleware(MaintenanceMode::class)
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee('id="discovery-compass-toggle"', false)
+            ->assertSee('id="saved-posts-toggle"', false)
+            ->assertSee('id="discovery-compass-dialog"', false)
+            ->assertSee('id="saved-posts-dialog"', false)
+            ->assertSee(route('discovery.compass'), false)
+            ->assertSee(route('search.suggestions'), false)
+            ->assertSee(route('locale.update', 'en'), false)
+            ->assertSee(asset('icon.svg'), false)
+            ->assertSee('<title>GreenLife — Merakın peşinden</title>', false);
     }
 
     public function test_live_search_suggests_published_posts(): void

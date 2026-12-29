@@ -17,6 +17,7 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\SiteAnnouncementController;
 use App\Http\Controllers\SiteSettingsController;
+use App\Http\Controllers\UserNotificationController;
 use App\Http\Middleware\LoginRateLimit;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +35,7 @@ Route::get('/ara/oneri', [BlogController::class, 'suggestions'])->name('search.s
 Route::get('/etiket/{slug}', [BlogController::class, 'tag'])->name('tag');
 Route::get('/arsiv/{year?}/{month?}', [BlogController::class, 'archive'])->name('archive');
 Route::get('/bugun-tarihte', [DiscoveryExtrasController::class, 'today'])->name('history.today');
+Route::get('/kesif-pusulasi', [DiscoveryExtrasController::class, 'compass'])->name('discovery.compass');
 Route::get('/rss.xml', [DiscoveryExtrasController::class, 'rss'])->name('feed.rss');
 Route::get('/sitemap.xml', [DiscoveryExtrasController::class, 'sitemap'])->name('sitemap');
 Route::get('/gizlilik', fn () => view('legal.privacy'))->name('privacy');
@@ -130,6 +132,8 @@ Route::prefix('yonetim')->name('admin.')->middleware(['auth', 'role:admin,editor
     Route::delete('/duyuru/{announcement}', [SiteAnnouncementController::class, 'destroy'])->middleware('role:admin')->name('announcements.destroy');
     Route::get('/ayarlar', [SiteSettingsController::class, 'edit'])->middleware('role:admin')->name('settings');
     Route::put('/ayarlar', [SiteSettingsController::class, 'update'])->middleware('role:admin')->name('settings.update');
+    Route::get('/kullanicilar', [UserNotificationController::class, 'index'])->middleware('role:admin,editor')->name('users');
+    Route::post('/kullanicilar/bildirim', [UserNotificationController::class, 'notify'])->middleware('role:admin,editor')->name('users.notify');
     Route::get('/hata-kayitlari', [ExceptionLogController::class, 'index'])->middleware('role:admin')->name('exception-logs');
     Route::patch('/hata-kayitlari/{log}/cozuldu', [ExceptionLogController::class, 'resolve'])->middleware('role:admin')->name('exception-logs.resolve');
     Route::patch('/hata-kayitlari/{log}/yeniden-ac', [ExceptionLogController::class, 'reopen'])->middleware('role:admin')->name('exception-logs.reopen');

@@ -3,6 +3,8 @@ const storageKeys = {
     history: 'greenlife-reading-history-v1',
     fontSize: 'greenlife-reader-font-size-v1',
 };
+const bookmarksUpdatedEvent = 'greenlife:bookmarks-updated';
+const announceBookmarksUpdated = () => window.dispatchEvent(new CustomEvent(bookmarksUpdatedEvent));
 
 const readStorage = (key, fallback = []) => {
     try {
@@ -59,7 +61,10 @@ if (article && articleBody) {
         const saved = savedBookmarks().some((item) => item.id === articleId);
         bookmarkButton?.setAttribute('aria-pressed', String(saved));
         if (bookmarkButton) {
-            bookmarkButton.innerHTML = saved ? '♥ <span>Okuma listemde</span>' : '♡ <span>Okuma listeme ekle</span>';
+            const label = bookmarkButton.querySelector('[data-bookmark-label]');
+            if (label) {
+                label.textContent = saved ? 'Okuma listemde' : 'Okuma listeme ekle';
+            }
         }
     };
 
@@ -76,6 +81,7 @@ if (article && articleBody) {
             : [{ id: articleId, title: articleTitle, url: articleUrl, savedAt: Date.now() }, ...bookmarks];
         writeStorage(storageKeys.bookmarks, updated.slice(0, 50));
         refreshBookmarkButton();
+        announceBookmarksUpdated();
     });
 
     const updateProgress = () => {
@@ -325,6 +331,7 @@ if (personalReading) {
             remove.textContent = 'Listeden çıkar';
             remove.addEventListener('click', () => {
                 writeStorage(storageKeys.bookmarks, readStorage(storageKeys.bookmarks).filter((saved) => saved.id !== item.id));
+                announceBookmarksUpdated();
                 row.remove();
                 if (!list.children.length) {
                     heading.remove();
@@ -658,3 +665,219 @@ document.addEventListener('error', (event) => {
         showImageFallback(event.target);
     }
 }, true);
+
+const menuToggle = document.querySelector('.menu-toggle');
+const closeNavigation = () => {
+    document.body.classList.remove('menu-open');
+    menuToggle?.setAttribute('aria-expanded', 'false');
+    menuToggle?.setAttribute('aria-label', menuToggle.dataset.openLabel || 'Menüyü aç');
+};
+menuToggle?.addEventListener('click', () => {
+    const isExpanded = document.body.classList.toggle('menu-open');
+    menuToggle.setAttribute('aria-expanded', String(isExpanded));
+    menuToggle.setAttribute('aria-label', isExpanded ? menuToggle.dataset.closeLabel : menuToggle.dataset.openLabel);
+});
+document.querySelectorAll('#main-navigation a').forEach((link) => link.addEventListener('click', closeNavigation));
+document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') {
+        return;
+    }
+
+    if (document.body.classList.contains('menu-open')) {
+        closeNavigation();
+        menuToggle?.focus();
+        return;
+    }
+
+    const openTool = document.querySelector('.header-tool[open]');
+    if (openTool) {
+        openTool.open = false;
+        openTool.querySelector('summary')?.focus();
+    }
+});
+
+const headerToolDetails = document.querySelectorAll('.header-tool');
+headerToolDetails.forEach((detail) => {
+    detail.querySelector('summary')?.addEventListener('click', () => {
+        if (detail.open) {
+            return;
+        }
+
+        headerToolDetails.forEach((otherDetail) => {
+            if (otherDetail !== detail) {
+                otherDetail.open = false;
+            }
+        });
+    });
+});
+document.addEventListener('pointerdown', (event) => {
+    if (event.target instanceof Element && event.target.closest('.header-tools')) {
+        return;
+    }
+
+    headerToolDetails.forEach((detail) => {
+        detail.open = false;
+    });
+});
+
+const themeToggle = document.getElementById('theme-toggle');
+const syncThemeControl = () => {
+    if (!themeToggle) {
+        return;
+    }
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    themeToggle.setAttribute('aria-label', isDark ? themeToggle.dataset.lightLabel : themeToggle.dataset.darkLabel);
+    themeToggle.querySelector('[data-theme-icon="light"]')?.toggleAttribute('hidden', !isDark);
+    themeToggle.querySelector('[data-theme-icon="dark"]')?.toggleAttribute('hidden', isDark);
+};
+syncThemeControl();
+themeToggle?.addEventListener('click', () => window.requestAnimationFrame(syncThemeControl));
+
+const savedPostsDialog = document.getElementById('saved-posts-dialog');
+const savedPostsToggle = document.getElementById('saved-posts-toggle');
+const savedPostsList = document.getElementById('saved-posts-list');
+const savedPostsCount = document.getElementById('saved-posts-count');
+const renderSavedPosts = () => {
+    if (!savedPostsList) {
+        return;
+    }
+
+    const bookmarks = readStorage(storageKeys.bookmarks);
+    savedPostsList.replaceChildren();
+    if (savedPostsCount) {
+        savedPostsCount.textContent = String(bookmarks.length);
+        savedPostsCount.hidden = bookmarks.length === 0;
+    }
+
+    if (bookmarks.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'saved-posts-empty';
+        empty.textContent = savedPostsDialog.dataset.empty;
+        savedPostsList.append(empty);
+        return;
+    }
+
+    bookmarks.forEach((post) => {
+        const row = document.createElement('div');
+        row.className = 'saved-post-row';
+        const link = document.createElement('a');
+        link.href = safeArticleUrl(post.url);
+        link.textContent = post.title || savedPostsDialog.dataset.untitled;
+        const remove = document.createElement('button');
+        remove.className = 'saved-post-remove';
+        remove.type = 'button';
+        remove.dataset.savedPostRemove = String(post.id);
+        remove.setAttribute('aria-label', `“${post.title || savedPostsDialog.dataset.untitled}” ${savedPostsDialog.dataset.removeLabel}`);
+        remove.textContent = document.documentElement.lang === 'en' ? 'Remove' : 'Kaldır';
+        row.append(link, remove);
+        savedPostsList.append(row);
+    });
+};
+savedPostsToggle?.addEventListener('click', () => {
+    renderSavedPosts();
+    if (savedPostsDialog && !savedPostsDialog.open) {
+        savedPostsDialog.showModal();
+        savedPostsToggle.setAttribute('aria-expanded', 'true');
+    }
+});
+savedPostsDialog?.addEventListener('close', () => savedPostsToggle?.setAttribute('aria-expanded', 'false'));
+savedPostsDialog?.querySelectorAll('[data-dialog-close]').forEach((button) => button.addEventListener('click', () => savedPostsDialog.close()));
+savedPostsDialog?.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) {
+        return;
+    }
+    const remove = event.target.closest('[data-saved-post-remove]');
+    if (!remove) {
+        return;
+    }
+    const updated = readStorage(storageKeys.bookmarks).filter((post) => String(post.id) !== remove.dataset.savedPostRemove);
+    writeStorage(storageKeys.bookmarks, updated);
+    announceBookmarksUpdated();
+});
+window.addEventListener(bookmarksUpdatedEvent, renderSavedPosts);
+window.addEventListener('storage', (event) => {
+    if (event.key === storageKeys.bookmarks) {
+        renderSavedPosts();
+    }
+});
+renderSavedPosts();
+
+const compassDialog = document.getElementById('discovery-compass-dialog');
+const compassToggle = document.getElementById('discovery-compass-toggle');
+const compassCategory = document.getElementById('compass-category');
+const compassSpin = document.getElementById('compass-spin');
+const compassStatus = document.getElementById('compass-status');
+const compassResult = document.getElementById('compass-result');
+const compassResultImage = document.getElementById('compass-result-image');
+let compassCategoriesLoaded = false;
+
+const loadCompassDiscovery = async () => {
+    if (!compassDialog || !compassStatus || !compassSpin || !compassCategory || !compassResult) {
+        return;
+    }
+
+    compassSpin.disabled = true;
+    compassSpin.classList.add('is-spinning');
+    compassResult.hidden = true;
+    compassStatus.textContent = compassDialog.dataset.loading;
+    const url = new URL(compassDialog.dataset.endpoint, window.location.origin);
+    if (compassCategory.value) {
+        url.searchParams.set('category', compassCategory.value);
+    }
+
+    try {
+        const response = await fetch(url, { headers: { Accept: 'application/json' } });
+        if (!response.ok) {
+            throw new Error('Keşif isteği başarısız oldu.');
+        }
+        const data = await response.json();
+        if (!compassCategoriesLoaded) {
+            data.categories.forEach((category) => {
+                const option = document.createElement('option');
+                option.value = category.slug;
+                option.textContent = category.name;
+                compassCategory.append(option);
+            });
+            compassCategoriesLoaded = true;
+        }
+
+        if (!data.post) {
+            compassStatus.textContent = compassDialog.dataset.empty;
+            return;
+        }
+
+        const resultTitle = document.getElementById('compass-result-title');
+        const resultCategory = document.getElementById('compass-result-category');
+        const resultExcerpt = document.getElementById('compass-result-excerpt');
+        resultTitle.textContent = data.post.title;
+        resultCategory.textContent = data.post.category;
+        resultExcerpt.textContent = data.post.excerpt || '';
+        compassResult.href = safeArticleUrl(data.post.url);
+        compassResultImage.hidden = false;
+        compassResultImage.alt = `${data.post.title} — ${data.post.category}`;
+        compassResultImage.src = data.post.image_url;
+        compassResultImage.onerror = () => {
+            compassResultImage.hidden = true;
+            compassResult.querySelector('.compass-result-fallback')?.classList.add('is-visible');
+        };
+        compassResult.querySelector('.compass-result-fallback')?.classList.remove('is-visible');
+        compassResult.hidden = false;
+        compassStatus.textContent = compassDialog.dataset.success;
+    } catch {
+        compassStatus.textContent = compassDialog.dataset.error;
+    } finally {
+        compassSpin.disabled = false;
+        compassSpin.classList.remove('is-spinning');
+    }
+};
+compassToggle?.addEventListener('click', () => {
+    if (!compassDialog || compassDialog.open) {
+        return;
+    }
+    compassDialog.showModal();
+    compassToggle.setAttribute('aria-expanded', 'true');
+    loadCompassDiscovery();
+});
+compassDialog?.addEventListener('close', () => compassToggle?.setAttribute('aria-expanded', 'false'));
+compassDialog?.querySelectorAll('[data-dialog-close]').forEach((button) => button.addEventListener('click', () => compassDialog.close()));
+compassSpin?.addEventListener('click', loadCompassDiscovery);

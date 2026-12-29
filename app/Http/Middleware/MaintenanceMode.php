@@ -13,7 +13,9 @@ class MaintenanceMode
     public function handle(Request $request, Closure $next): Response
     {
         $window = MaintenanceWindow::where('is_active', true)->where('starts_at', '<=', now())->where('ends_at', '>', now())->latest('starts_at')->first();
-        if (($window || Storage::disk('local')->exists('maintenance.flag')) && ! $request->user()?->hasRole('admin')) {
+        $isAuthenticationRoute = $request->routeIs('login', 'login.store', 'login.two-factor', 'login.two-factor.verify', 'oauth.redirect', 'oauth.callback');
+
+        if (($window || Storage::disk('local')->exists('maintenance.flag')) && ! $request->user()?->hasRole('admin') && ! $isAuthenticationRoute) {
             if ($window) {
                 return response()->view('errors.scheduled-maintenance', compact('window'), status: 503);
             }
